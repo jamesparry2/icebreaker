@@ -1,0 +1,20 @@
+# DooMQ's docker/nginx.conf, listening on $PORT (set by Railway) with a
+# health check. Only defined environment variables are substituted.
+server {
+    listen ${PORT};
+    root /usr/share/nginx/html;
+
+    gzip on;
+    gzip_types application/javascript application/wasm text/css;
+    # Serves freedoom1.wad.gz, built next to the 28 MB WAD
+    gzip_static on;
+
+    # The page's files must match each other after a deploy, and config.js
+    # changes with $BROKER_URL. ETags keep it cheap.
+    add_header Cache-Control no-cache;
+
+    location = /health {
+        access_log off;
+        return 200 "ok\n";
+    }
+}

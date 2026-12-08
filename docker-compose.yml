@@ -1,0 +1,25 @@
+# Both services locally, to try a game before deploying:
+#   docker compose up --build
+# then open http://localhost:8080 in two or more windows.
+#
+# Locally the broker's admin is guest:guest, which the web page's default
+# config uses, so there is no broker setup step. Never deploy it like this.
+name: icebreaker
+
+services:
+  broker:
+    build: ./broker
+    environment:
+      BROKER_ADMIN_USER: guest
+      BROKER_ADMIN_PASSWORD: guest
+    ports:
+      - "15672:15672" # management UI and MQTT over WebSocket on /mqtt
+
+  web:
+    build: ./web
+    # No BROKER_URL: DooMQ's default config finds the broker at
+    # ws://guest:guest@<page's host>:15672/mqtt
+    ports:
+      - "8080:8080"
+    depends_on:
+      - broker
